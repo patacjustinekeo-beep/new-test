@@ -1,0 +1,17 @@
+import {useContent} from '../lib/useContent';import {FormEvent,useState} from 'react';import {addDoc,collection,serverTimestamp} from 'firebase/firestore';import {db} from '../lib/firebase';import {PageHeader} from '../components/Async';import Field from '../components/Field';
+const ok=(e:string)=>/^\S+@\S+\.\S+$/.test(e);
+export default function Contact(){const c=useContent();const [err,setErr]=useState<Record<string,string>>({});const [busy,setBusy]=useState(false);const [done,setDone]=useState(false);const [fail,setFail]=useState('');
+async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;const f=Object.fromEntries(new FormData(e.currentTarget)) as Record<string,string>;
+if(f.website)return setDone(true); // honeypot: bots fill this hidden field
+const x:Record<string,string>={};if(f.name.trim().length<2)x.name='Enter your name.';if(!ok(f.email))x.email='Enter a valid email address.';if(f.message.trim().length<10)x.message='Write at least 10 characters.';if(f.message.length>2000)x.message='Keep it under 2000 characters.';setErr(x);if(Object.keys(x).length)return;
+if(Date.now()-Number(localStorage.getItem('wb_last')||0)<60000)return setFail('Please wait a minute before sending another message.');
+setBusy(true);setFail('');try{await addDoc(collection(db,'contactInquiries'),{name:f.name.trim(),email:f.email.trim(),subject:f.subject.trim(),message:f.message.trim(),service:f.service,budget:f.budget,contactMethod:f.method,status:'new',createdAt:serverTimestamp()});localStorage.setItem('wb_last',String(Date.now()));setDone(true)}catch{setFail('Could not send your message. Please try again or email patacjustinekeo@gmail.com.')}finally{setBusy(false)}}
+const sel='mt-1 w-full rounded-lg border border-forest/20 bg-white px-3 py-2';
+return <><PageHeader title="Contact" text={`Email: ${c.contactEmail||'patacjustinekeo@gmail.com'}`}/><div className="mx-auto max-w-xl px-4 py-12">{done?<p role="status" className="rounded-lg bg-fresh/15 p-6">Thanks. Your message was sent and I will reply by email.</p>:
+<form onSubmit={submit} noValidate className="space-y-4"><Field name="name" label="Name" error={err.name}/><Field name="email" type="email" label="Email" error={err.email}/><Field name="subject" label="Subject"/>
+<label className="block text-sm font-medium">Service interested in<select name="service" className={sel}><option>Not sure yet</option><option>Business website</option><option>Portfolio website</option><option>Landing page</option><option>E-commerce</option><option>Web application</option><option>Redesign or maintenance</option></select></label>
+<label className="block text-sm font-medium">Budget range<select name="budget" className={sel}><option>Not sure yet</option><option>Under ₱10,000</option><option>₱10,000 to ₱30,000</option><option>Over ₱30,000</option></select></label>
+<label className="block text-sm font-medium">Preferred contact method<select name="method" className={sel}><option>Email</option><option>Chat</option></select></label>
+<label className="block text-sm font-medium">Message<textarea name="message" rows={5} className={sel}/>{err.message&&<span role="alert" className="text-red-700">{err.message}</span>}</label>
+<input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"/>{fail&&<p role="alert" className="text-red-700">{fail}</p>}
+<button disabled={busy} className="btn-primary w-full disabled:opacity-60">{busy?'Sending…':'Send message'}</button></form>}</div></>}

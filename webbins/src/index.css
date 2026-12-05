@@ -1,0 +1,7 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-ivory text-charcoal font-sans antialiased}
+.btn{@apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald}
+.btn-primary{@apply btn bg-emerald text-white hover:bg-forest}
+.btn-ghost{@apply btn border border-forest/20 hover:bg-forest/5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.no-print,.printing-one aside,.printing-one header,.printing-one footer{display:none!important}.printing-one article:not(.print-target){display:none!important}}

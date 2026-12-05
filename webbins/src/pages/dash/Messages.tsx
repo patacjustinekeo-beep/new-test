@@ -1,0 +1,4 @@
+import {useEffect,useState} from 'react';import {doc,setDoc} from 'firebase/firestore';import {db} from '../../lib/firebase';import {useAuth} from '../../context/AuthContext';import Chat from '../../components/Chat';
+export default function Messages(){const {user}=useAuth();const [ready,setReady]=useState(false);const [err,setErr]=useState(false);
+useEffect(()=>{setDoc(doc(db,'conversations',user!.uid),{participants:[user!.uid],customerId:user!.uid,customerName:user!.displayName||user!.email||''},{merge:true}).then(()=>setReady(true)).catch(()=>setErr(true))},[user]);
+return <div className="mx-auto max-w-3xl"><h1 className="mb-4 font-display text-2xl font-bold">Messages</h1>{err?<p role="alert" className="text-red-700">Could not open your conversation.</p>:ready?<Chat convId={user!.uid} me="customer"/>:<p className="text-slate">Loading…</p>}</div>}

@@ -1,0 +1,3 @@
+const tone:Record<string,string>={Completed:'bg-fresh/20 text-forest',Cancelled:'bg-slate/20 text-slate',Declined:'bg-red-100 text-red-800',Revision:'bg-amber-100 text-amber-900',Draft:'bg-slate/20 text-slate'};
+export const Badge=({s}:{s:string})=><span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone[s]||'bg-emerald/15 text-emerald'}`}>{s}</span>;
+export const Progress=({v}:{v:number})=><div role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} className="h-2 rounded-full bg-forest/10"><div className="h-2 rounded-full bg-emerald" style={{width:`${Math.min(100,Math.max(0,v))}%`}}/></div>;
