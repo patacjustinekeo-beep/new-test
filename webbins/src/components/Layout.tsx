@@ -1,6 +1,6 @@
 import {Link,Outlet} from 'react-router-dom';import {useState} from 'react';import {Menu,X} from 'lucide-react';import Logo from './Logo';import {useContent} from '../lib/useContent';
-const nav=[['Services','/services'],['Portfolio','/portfolio'],['About','/about'],['Pricing','/pricing'],['Contact','/contact']];
-export default function Layout(){const [o,setO]=useState(false);const c=useContent();return(<><header className="sticky top-0 z-20 bg-forest"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" aria-label="Webbins home"><Logo dark/></Link>
+const nav=[['Home','/'],['Services','/services'],['Portfolio','/portfolio'],['About','/about'],['Pricing','/pricing'],['Contact','/contact']];
+export default function Layout(){const [o,setO]=useState(false);const c=useContent();return(<><header className="sticky top-0 z-20 bg-forest/90 md:backdrop-blur-md"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Link to="/" aria-label="Webbins home"><Logo dark/></Link>
 <nav className="hidden items-center gap-6 text-sm text-white/80 md:flex">{nav.map(([n,p])=><Link key={p} to={p} className="hover:text-lime">{n}</Link>)}<Link to="/login" className="hover:text-lime">Log in</Link><Link to="/register" className="btn-primary !py-2">Get started</Link></nav>
 <button className="text-white md:hidden" aria-label="Menu" onClick={()=>setO(!o)}>{o?<X/>:<Menu/>}</button></div>
 {o&&<nav className="flex flex-col gap-3 border-t border-white/10 px-4 py-4 text-white md:hidden">{[...nav,['Log in','/login'],['Get started','/register']].map(([n,p])=><Link key={p} to={p} onClick={()=>setO(false)}>{n}</Link>)}</nav>}</header>

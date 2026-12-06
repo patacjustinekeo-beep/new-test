@@ -1,5 +1,17 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-ivory text-charcoal font-sans antialiased}
+html{font-size:14px}
+body{@apply text-charcoal font-sans antialiased;background:#EEF3EA}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40rem 28rem at 8% -5%,rgba(50,184,117,.28),transparent 70%),radial-gradient(36rem 28rem at 100% 5%,rgba(184,233,134,.38),transparent 70%),radial-gradient(40rem 30rem at 50% 110%,rgba(22,134,90,.18),transparent 70%)}
+.bg-white{background-color:rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(18,61,43,.06)}
+@media(min-width:768px){.bg-white{background-color:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+main>*,main>div>*,article,li.bg-white{animation:rise .4s cubic-bezier(.2,.7,.2,1) backwards}
+main>div>*:nth-child(2),article:nth-child(2n){animation-delay:.05s}main>div>*:nth-child(3),article:nth-child(3n){animation-delay:.1s}main>div>*:nth-child(n+4){animation-delay:.15s}
+header nav.flex-col,li>div.space-y-1,aside{animation:pop .22s ease-out backwards}
+article{transition:transform .2s,box-shadow .2s}
+@media(hover:hover) and (min-width:768px){article:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(18,61,43,.12)}}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
 .btn{@apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald}
 .btn-primary{@apply btn bg-emerald text-white hover:bg-forest}
 .btn-ghost{@apply btn border border-forest/20 hover:bg-forest/5}
