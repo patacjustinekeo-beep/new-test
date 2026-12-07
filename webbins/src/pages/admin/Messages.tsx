@@ -1,9 +1,0 @@
-import {useEffect,useState} from 'react';import {collection,getDocs} from 'firebase/firestore';import {db} from '../../lib/firebase';import Chat from '../../components/Chat';
-type C={id:string;customerName?:string;lastText?:string;lastAt?:{seconds:number};unreadForOwner?:boolean};
-export default function Messages(){const [c,setC]=useState<C[]>([]);const [sel,setSel]=useState('');const [q,setQ]=useState('');const [st,setSt]=useState('loading');
-useEffect(()=>{getDocs(collection(db,'conversations')).then(r=>{setC((r.docs.map(d=>({id:d.id,...d.data()})) as C[]).sort((a,b)=>(b.lastAt?.seconds||0)-(a.lastAt?.seconds||0)));setSt('ok')}).catch(()=>setSt('error'))},[]);
-const list=c.filter(x=>(x.customerName||'').toLowerCase().includes(q.toLowerCase()));
-return <div className="mx-auto max-w-5xl"><h1 className="font-display text-2xl font-bold">Messages</h1>{st==='error'&&<p role="alert" className="mt-3 text-red-700">Could not load conversations.</p>}
-<div className="mt-4 grid gap-4 md:grid-cols-[16rem_1fr]"><div><input aria-label="Search conversations" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search" className="mb-3 w-full rounded-lg border border-forest/20 bg-white px-3 py-2"/>
-{st==='ok'&&!list.length&&<p className="text-sm text-slate">No conversations yet.</p>}<ul className="space-y-2">{list.map(x=><li key={x.id}><button onClick={()=>setSel(x.id)} className={`w-full rounded-lg border p-3 text-left ${sel===x.id?'border-emerald bg-white':'border-forest/10 bg-white'}`}><b>{x.customerName||'Customer'}</b>{x.unreadForOwner&&<span className="ml-2 rounded-full bg-fresh px-2 text-xs text-white">new</span>}<span className="block truncate text-sm text-slate">{x.lastText}</span></button></li>)}</ul></div>
-<div>{sel?<Chat key={sel} convId={sel} me="owner"/>:<p className="text-slate">Select a conversation.</p>}</div></div></div>}

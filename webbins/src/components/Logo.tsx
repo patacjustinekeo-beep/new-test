@@ -1,2 +1,0 @@
-export function LogoMark({size=36}:{size?:number}){return <img src="/logo.svg" width={size} height={size} alt="" aria-hidden="true" decoding="async"/>}
-export default function Logo({dark=false}:{dark?:boolean}){return(<span className="inline-flex items-center gap-2"><LogoMark/><span className={`font-display text-xl font-bold tracking-tight ${dark?'text-white':'text-forest'}`}>Webbins</span></span>)}

@@ -1,31 +1,22 @@
-rules_version='2';service cloud.firestore{match /databases/{db}/documents{
-function signed(){return request.auth!=null}
-function admin(){return signed()&&request.auth.token.admin==true}
-function mine(uid){return signed()&&request.auth.uid==uid}
-match /users/{uid}{allow read:if mine(uid)||admin();
- allow create:if mine(uid)&&request.resource.data.role=='customer'&&request.resource.data.accountStatus=='active';
- allow update:if admin()||(mine(uid)&&request.resource.data.role==resource.data.role&&request.resource.data.accountStatus==resource.data.accountStatus);}
-match /services/{id}{allow read:if resource.data.active==true||admin();allow write:if admin();}
-match /portfolio/{id}{allow read:if resource.data.published==true||admin();allow write:if admin();}
-match /packages/{id}{allow read:if resource.data.active==true||admin();allow write:if admin();}
-match /siteContent/{id}{allow read:if true;allow write:if admin();}
-match /settings/{id}{allow read,write:if admin();}
-match /projectRequests/{id}{allow create:if mine(request.resource.data.customerId)&&request.resource.data.status in ['Draft','New'];
- allow read:if mine(resource.data.customerId)||admin();
- allow update:if admin()||(mine(resource.data.customerId)&&resource.data.status in ['Draft','New','Needs More Information']&&request.resource.data.customerId==resource.data.customerId&&request.resource.data.status in ['Draft','New','Cancelled']);}
-match /projects/{id}{allow read:if mine(resource.data.customerId)||admin();allow create,delete:if admin();allow update:if admin()||(mine(resource.data.customerId)&&resource.data.status=='Client Review'&&request.resource.data.status in ['Completed','Revision']&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revisionNote','updatedAt']));}
-match /projectMilestones/{id}{allow read:if mine(resource.data.customerId)||admin();allow write:if admin();}
-match /reviews/{id}{allow read:if resource.data.approved==true||mine(resource.data.customerId)||admin();allow create:if signed()&&request.resource.data.customerId==request.auth.uid&&request.resource.data.approved==false&&request.resource.data.rating in [1,2,3,4,5]&&request.resource.data.text.size()<=1000&&id==request.resource.data.projectId&&get(/databases/$(db)/documents/projects/$(id)).data.customerId==request.auth.uid&&get(/databases/$(db)/documents/projects/$(id)).data.status=='Completed';allow update,delete:if admin();}
-match /quotations/{id}{allow read:if mine(resource.data.customerId)||admin();allow create:if admin();
- allow update:if admin()||(mine(resource.data.customerId)&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])&&resource.data.status=='Sent'&&request.resource.data.status in ['Accepted','Declined','Changes Requested']);}
-match /projectUpdates/{id}{allow read:if mine(resource.data.customerId)||admin();allow write:if admin();}
-match /appointments/{id}{allow read:if mine(resource.data.customerId)||admin();allow create:if signed()&&request.resource.data.customerId==request.auth.uid&&request.resource.data.status=='Requested'&&id==request.resource.data.date+'_'+request.resource.data.time;allow update:if admin();allow delete:if admin()||mine(resource.data.customerId);}
-match /invoices/{id}{allow read:if mine(resource.data.customerId)||admin();allow write:if admin();}
-match /payments/{id}{allow read:if mine(resource.data.customerId)||admin();allow write:if admin();}
-match /conversations/{id}{allow read:if signed()&&(request.auth.uid in resource.data.participants||admin());allow create:if signed()&&id==request.auth.uid&&request.resource.data.participants==[request.auth.uid];allow update:if admin()||(signed()&&request.auth.uid in resource.data.participants&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText','lastSender','lastAt','unreadForOwner','unreadForCustomer','customerName']));
- match /messages/{m}{allow read:if signed()&&(request.auth.uid in get(/databases/$(db)/documents/conversations/$(id)).data.participants||admin());
-  allow create:if signed()&&request.resource.data.senderId==request.auth.uid&&request.resource.data.text.size()<=2000&&(!('image' in request.resource.data)||request.resource.data.image.size()<=400000)&&(request.auth.uid in get(/databases/$(db)/documents/conversations/$(id)).data.participants||admin());}}
-match /contactInquiries/{id}{allow create:if request.resource.data.message.size()<=2000;allow read,update,delete:if admin();}
-match /notifications/{id}{allow read:if mine(resource.data.userId)||admin();allow update:if admin()||(mine(resource.data.userId)&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));allow create:if admin();}
-match /activityLogs/{id}{allow read:if admin();allow write:if false;}
-match /{other=**}{allow read,write:if false;}}}
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function owner(){ return request.auth != null && request.auth.token.email == 'patacjustinekeo@gmail.com' && request.auth.token.email_verified == true; }
+    function me(uid){ return request.auth != null && request.auth.uid == uid; }
+    match /users/{u} { allow read: if me(u) || owner(); allow create: if (me(u) && request.resource.data.role == 'customer') || owner(); allow update: if me(u) && request.resource.data.role == 'customer' || owner(); }
+    match /requests/{r} { allow read: if owner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+      allow update: if owner() || (request.auth != null && resource.data.uid == request.auth.uid); }
+    match /messages/{m} { allow read: if owner() || (request.auth != null && resource.data.chat == request.auth.uid);
+      allow create: if owner() || (request.auth != null && request.resource.data.chat == request.auth.uid && request.resource.data.from == 'customer');
+      allow update: if owner() || (request.auth != null && resource.data.chat == request.auth.uid); }
+    match /{c}/{d} { allow read: if c in ['packages','services','projects','settings']; allow write: if owner() && c in ['packages','services','projects','settings']; }
+    match /mail/{m} { allow create: if request.auth != null; allow read: if false; }
+    match /logs/{l} { allow read, write: if owner(); }
+    match /notifications/{n} { allow read, update: if owner() || (request.auth != null && resource.data.to == request.auth.uid); allow create: if request.auth != null; }
+    match /inquiries/{i} { allow create: if true; allow read, update, delete: if owner(); }
+    match /reviews/{r} { allow read: if resource.data.approved == true || owner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.approved == false;
+      allow update, delete: if owner(); }
+  }
+}

@@ -1,2 +1,0 @@
-import {InputHTMLAttributes} from 'react';
-export default function Field({label,error,...p}:{label:string;error?:string}&InputHTMLAttributes<HTMLInputElement>){return <label className="block"><span className="text-sm font-medium">{label}</span><input {...p} aria-invalid={!!error} className="mt-1 w-full rounded-lg border border-forest/20 bg-white px-3 py-2 focus:border-emerald focus:outline-none"/>{error&&<span role="alert" className="text-sm text-red-700">{error}</span>}</label>}
